@@ -7,12 +7,27 @@ DirectoryIndex index.html index.php
 <IfModule mod_rewrite.c>
 RewriteEngine On
 
+# Allow SSL certificate validation (AutoSSL / Let's Encrypt) before blocking dot-folders
+RewriteRule ^\.well-known/ - [L]
+
 # Block private files and folders
 RewriteRule ^(config\.php|includes/|node_modules/|SEO-strategy/|package(-lock)?\.json|README\.md) - [F,L,NC]
 RewriteRule (^|/)\. - [F,L]
 
 # Renamed pages (SEO strategy): old address -> new address
 RewriteRule ^services/seo/seo-services(\.html)?/?$ /services/seo/small-business-seo [R=301,L,NC]
+
+# Pages from the previous site (before Dec 2026): old address -> new address
+RewriteRule ^seo(\.html)?/?$ /services/seo/ [R=301,L,NC]
+RewriteRule ^digital_marketing(\.html)?/?$ /services/seo/ [R=301,L,NC]
+RewriteRule ^web_development(\.html)?/?$ /services/software/full-stack-development [R=301,L,NC]
+RewriteRule ^wordpress-development(\.html)?/?$ /services/cms/wordpress-development [R=301,L,NC]
+RewriteRule ^E_commerce(\.html)?/?$ /services/cms/wordpress-development [R=301,L,NC]
+RewriteRule ^ai_automation(\.html)?/?$ /services/ai/ai-automation-services [R=301,L,NC]
+RewriteRule ^social_media_marketing(\.html)?/?$ /services/design/graphic-design [R=301,L,NC]
+RewriteRule ^terms-and-conditions(\.html)?/?$ /terms-of-service [R=301,L,NC]
+RewriteRule ^(blog|portfolio|services)\.html$ /$1/ [R=301,L,NC]
+RewriteRule ^404\.html$ / [R=301,L,NC]
 
 # Clean URLs: /services/ai/index.html -> /services/ai/
 RewriteCond %{THE_REQUEST} \s/+((?:[^?\s]*/)?)index\.html[\s?] [NC]

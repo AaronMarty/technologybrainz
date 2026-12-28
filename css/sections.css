@@ -51,12 +51,14 @@ main > .hero ~ section {
   color: var(--color-white);
   flex-shrink: 0;
 }
-.brand-name {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 20px;
-  letter-spacing: -0.025em;
-  white-space: nowrap;
+/* Logo: images/logo-horizontal-dark.svg (tB mark + TECHNOLOGY / BRAINZ lettering) */
+.brand-logo {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+.brand-logo-footer {
+  height: 44px;
 }
 .main-nav {
   display: flex;
@@ -3658,12 +3660,6 @@ main > .hero ~ section {
   align-items: center;
   gap: 11px;
   color: var(--color-white);
-}
-.footer-brand-name {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 20px;
-  letter-spacing: -0.025em;
 }
 .footer-text {
   margin-top: 20px;

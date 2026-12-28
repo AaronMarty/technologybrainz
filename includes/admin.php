@@ -130,7 +130,7 @@ function tb_admin_header(string $title, bool $nav = true): void
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex, nofollow"><title>' . tb_h($title) . ' | Technology Brainz admin</title>'
         . '<link rel="icon" href="../favicon.ico" sizes="any"><link rel="stylesheet" href="admin.css"><script src="admin.js" defer></script></head><body>'
-        . '<header class="topbar"><div class="topbar-inner"><a class="brand" href="index.php"><img src="../images/favicon.svg" alt="" width="30" height="30"><span>Technology Brainz <span class="brand-sub">Admin</span></span></a>';
+        . '<header class="topbar"><div class="topbar-inner"><a class="brand" href="index.php"><img src="../images/logo-horizontal-dark.svg" alt="Technology Brainz" width="184" height="32"><span class="brand-sub">Admin</span></a>';
     if ($nav && tb_admin_signed_in()) {
         echo '<nav class="topnav"><a class="topnav-link' . ($current === 'index.php' ? ' is-current' : '') . '" href="index.php">Submissions</a>'
             . '<a class="topnav-link" href="../" target="_blank" rel="noopener">View website</a>'

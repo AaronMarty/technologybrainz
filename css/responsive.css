@@ -42,6 +42,10 @@
 
 /* ---------- Small phones (400px and below) ---------- */
 @media (max-width: 400px) {
+  .brand-logo {
+    height: 34px;
+  }
+
   .map-node {
     padding: 0 9px;
   }
