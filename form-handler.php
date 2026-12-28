@@ -11,6 +11,9 @@ $config = require __DIR__ . '/config.php';
 require __DIR__ . '/includes/mailer.php';
 require __DIR__ . '/includes/db.php';
 
+// Address shown to visitors (error messages, confirmation email). mail_to stays internal.
+$publicEmail = (string) ($config['public_email'] ?? 'hr@technologybrainz.com');
+
 const TB_FORM_TYPES = ['contact', 'careers'];
 $siteHost = strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''));   // host without port
 $wantsJson = ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch'
@@ -120,7 +123,8 @@ if ($type === 'contact') {
     $position = '';
 } else {
     $position  = tb_field('position', 150) ?: 'General application';
-    $portfolio = tb_field('portfolio', 300);
+    // Field is named profile_link: the host's ModSecurity blocks URLs sent in a field named "portfolio".
+    $portfolio = tb_field('profile_link', 300) ?: tb_field('portfolio', 300);
     if ($portfolio !== '' && !preg_match('#^https?://#i', $portfolio)) {
         $portfolio = 'https://' . $portfolio;
     }
@@ -176,7 +180,7 @@ if ($limit > 0) {
     $hits = is_file($file) ? (json_decode((string) @file_get_contents($file), true) ?: []) : [];
     $hits = array_values(array_filter($hits, function ($t) use ($now) { return is_int($t) && $t > $now - 3600; }));
     if (count($hits) >= $limit) {
-        tb_respond(false, 'You’ve sent several messages in the last hour. Please try again later, or email us directly at ' . $config['mail_to'] . '.', 429);
+        tb_respond(false, 'You’ve sent several messages in the last hour. Please try again later, or email us directly at ' . $publicEmail . '.', 429);
     }
     $hits[] = $now;
     @file_put_contents($file, json_encode($hits), LOCK_EX);
@@ -272,7 +276,7 @@ if ($submissionId) {
 }
 
 if ($mailError !== '' && !$submissionId) {
-    $message = 'We couldn’t send your ' . ($type === 'careers' ? 'application' : 'message') . ' just now. Please try again in a few minutes, or email us directly at ' . $config['mail_to'] . '.';
+    $message = 'We couldn’t send your ' . ($type === 'careers' ? 'application' : 'message') . ' just now. Please try again in a few minutes, or email us directly at ' . $publicEmail . '.';
     if (!empty($config['debug'])) {
         $message .= ' [email: ' . $mailError . ($dbError ? ' | database: ' . $dbError : '') . ']';
     }
@@ -289,10 +293,10 @@ if (!empty($config['send_confirmation'])) {
         tb_send_mail($config, [
             'from' => $config['mail_from'], 'from_name' => $config['mail_from_name'],
             'to' => $email, 'to_name' => $name,
-            'reply_to' => $config['mail_to'], 'reply_to_name' => $config['mail_to_name'],
+            'reply_to' => $publicEmail, 'reply_to_name' => $config['mail_to_name'],
             'subject' => $type === 'careers' ? 'We received your application' : 'We received your message',
-            'text' => "Hi $name,\n\n$thanks\n\nTechnology Brainz\n" . $config['mail_to'] . "\n",
-            'html' => '<p>Hi ' . tb_e($name) . ',</p><p>' . tb_e($thanks) . '</p><p>Technology Brainz<br>' . tb_e($config['mail_to']) . '</p>',
+            'text' => "Hi $name,\n\n$thanks\n\nTechnology Brainz\n" . $publicEmail . "\n",
+            'html' => '<p>Hi ' . tb_e($name) . ',</p><p>' . tb_e($thanks) . '</p><p>Technology Brainz<br>' . tb_e($publicEmail) . '</p>',
         ]);
     } catch (Throwable $e) {
         tb_log($config, 'confirmation email: ' . $e->getMessage());   // the main email was sent, so still a success

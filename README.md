@@ -47,7 +47,7 @@ Photos are WebP. The `.jpg` copies that remain are used only for social sharing 
 
 The home page, contact page and careers forms post to `form-handler.php`, which:
 1. saves the submission (and the CV, for applications) in the MySQL database,
-2. emails it to the address in `config.php` (info@technologybrainz.com) with the CV attached
+2. emails it to the address in `config.php` (hr@technologybrainz.com) with the CV attached
    and a link to the submission in the admin panel.
 
 A submission counts as received if either step works, so nothing is lost when one of them fails.

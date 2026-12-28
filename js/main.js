@@ -135,9 +135,9 @@
 
   /* ---------- Contact and careers forms ----------
      Sent in the background to form-handler.php (settings in config.php), which emails
-     them to info@technologybrainz.com. On success the form card shows the thank-you
+     them to the address(es) in mail_to. On success the form card shows the thank-you
      message; on failure the reason appears above the button and the input is kept. */
-  const FORM_ERROR = 'We couldn’t send your message just now. Please try again in a few minutes, or email us directly at info@technologybrainz.com.';
+  const FORM_ERROR = 'We couldn’t send your message just now. Please try again in a few minutes, or email us directly at hr@technologybrainz.com.';
   const FORM_OFFLINE = 'We couldn’t connect to our server. Please check your internet connection and try again.';
 
   function initContactForm() {
@@ -232,7 +232,7 @@
     const select = $('[data-role-select]');
     if (!select) return;
 
-    $('[data-apply-role]').forEach((link) => {
+    $$('[data-apply-role]').forEach((link) => {
       link.addEventListener('click', () => { select.value = link.dataset.applyRole; });
     });
   }

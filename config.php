@@ -18,9 +18,12 @@ return [
 
     /* ---------------- Where submissions go ---------------- */
 
-    // Every form submission is emailed here.
-    'mail_to'        => 'info@technologybrainz.com',
+    // Every form submission is emailed here. Several addresses: separate them with commas.
+    'mail_to'        => 'hr@technologybrainz.com',
     'mail_to_name'   => 'Technology Brainz',
+
+    // Address shown to visitors in form error messages and the confirmation email.
+    'public_email'   => 'hr@technologybrainz.com',
 
     // The "From" address of the emails. Use an address on your own domain
     // (it must exist on your mail server), or emails may land in spam.

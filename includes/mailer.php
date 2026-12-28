@@ -89,10 +89,25 @@ function tb_build_message(array $mail): array
 }
 
 /** Sends a message with the transport chosen in config.php. Throws RuntimeException on failure. */
+/** Splits "a@x.com, b@y.com" (commas or semicolons) into a list of valid addresses. */
+function tb_recipients(string $to): array
+{
+    $list = array_filter(array_map('trim', preg_split('/[,;]+/', $to)), function ($a) {
+        return filter_var($a, FILTER_VALIDATE_EMAIL) !== false;
+    });
+    if (!$list) {
+        throw new RuntimeException('No valid recipient address in: ' . $to);
+    }
+    return array_values(array_unique($list));
+}
+
 function tb_send_mail(array $config, array $mail): void
 {
     $message = tb_build_message($mail);
-    $to = tb_address($mail['to'], $mail['to_name'] ?? '');
+    // 'to' may hold several addresses separated by commas; the display name goes on a single recipient only.
+    $recipients = tb_recipients($mail['to']);
+    $toName = count($recipients) === 1 ? ($mail['to_name'] ?? '') : '';
+    $to = implode(', ', array_map(function ($a) use ($toName) { return tb_address($a, $toName); }, $recipients));
     $subject = tb_encode_header($mail['subject']);
 
     if (($config['transport'] ?? 'smtp') === 'mail') {
@@ -105,7 +120,7 @@ function tb_send_mail(array $config, array $mail): void
 
     $data = implode("\r\n", array_merge(['To: ' . $to, 'Subject: ' . $subject], $message['headers']))
         . "\r\n\r\n" . $message['body'];
-    tb_smtp_send($config['smtp'], $mail['from'], [$mail['to']], $data);
+    tb_smtp_send($config['smtp'], $mail['from'], $recipients, $data);
 }
 
 /** Minimal SMTP client: SSL (465), STARTTLS (587) or plain, with AUTH PLAIN/LOGIN. */
