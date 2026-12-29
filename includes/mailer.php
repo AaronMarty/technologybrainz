@@ -123,6 +123,27 @@ function tb_send_mail(array $config, array $mail): void
     tb_smtp_send($config['smtp'], $mail['from'], $recipients, $data);
 }
 
+/**
+ * Tells the team that a form email could not be sent. It goes through the server's own
+ * mail() and not the SMTP account, so a wrong SMTP password can't stop it too.
+ * It holds nothing the visitor wrote, only a link to the submission if it was saved.
+ */
+function tb_send_failure_alert(array $config, string $adminLink): void
+{
+    $text = "A message from a website form could not be emailed to you.\n\n"
+        . ($adminLink !== ''
+            ? "It is saved in the admin panel, and the reason is shown there:\n" . $adminLink . "\n"
+            : "It could not be saved either. The visitor was asked to try again or to email you.\n")
+        . "\nUntil this is fixed, the emails of new messages may fail too. Check the 'smtp' settings in config.php.\n";
+    tb_send_mail(['transport' => 'mail'] + $config, [
+        'from' => $config['mail_from'], 'from_name' => $config['mail_from_name'],
+        'to' => ($config['alert_to'] ?? '') ?: $config['mail_to'],
+        'subject' => 'Website form: an email could not be sent',
+        'text' => $text,
+        'html' => '<p>' . nl2br(htmlspecialchars($text, ENT_QUOTES, 'UTF-8')) . '</p>',
+    ]);
+}
+
 /** Minimal SMTP client: SSL (465), STARTTLS (587) or plain, with AUTH PLAIN/LOGIN. */
 function tb_smtp_send(array $smtp, string $from, array $recipients, string $data): void
 {

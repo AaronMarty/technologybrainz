@@ -56,7 +56,7 @@ jobs:
           rsync -rlcz --delete-delay --delay-updates --max-delete=30 --itemize-changes \
             --exclude=/config.php --exclude=/.well-known --exclude=/cgi-bin --exclude=error_log --exclude=.ftpquota \
             --exclude=/.git --exclude=/.github --exclude=/.gitignore --exclude=/README.md --exclude=/config.example.php \
-            --exclude=/package.json --exclude=/package-lock.json --exclude=/node_modules --exclude=/tools \
+            --exclude=/AGENTS.md --exclude=/CLAUDE.md --exclude=/package.json --exclude=/package-lock.json --exclude=/node_modules --exclude=/tools \
             -e "ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20" \
             ./ ebgxeate@50.6.160.119:.
       - name: Open every page of the site

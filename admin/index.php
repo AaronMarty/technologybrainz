@@ -89,7 +89,7 @@ tb_admin_header('Submissions');
         <td data-label="Form"><span class="tag tag-<?= tb_h($r['form_type']) ?>"><?= $r['form_type'] === 'careers' ? 'Application' : 'Contact' ?></span></td>
         <td data-label="From"><a class="row-link" href="view.php?id=<?= (int) $r['id'] ?>"><?php if (!$r['is_read']): ?><span class="dot" aria-label="Unread"></span><?php endif; ?><?= tb_h($r['name']) ?></a><span class="sub"><?= tb_h($r['email']) ?></span></td>
         <td data-label="About"><?= tb_h($r['form_type'] === 'careers' ? $r['position'] : implode(' · ', array_filter([$r['service'], $r['company']], 'strlen'))) ?><span class="sub"><?= tb_h($r['source_page']) ?></span></td>
-        <td data-label="CV"><?php if ($r['cv_id']): ?><a class="link" href="cv.php?id=<?= (int) $r['cv_id'] ?>">Download</a><?php elseif ($r['cv_note'] !== ''): ?><span class="sub">In email only</span><?php else: ?><span class="sub">–</span><?php endif; ?></td>
+        <td data-label="CV"><?php if ($r['cv_id']): ?><a class="link" href="cv.php?id=<?= (int) $r['cv_id'] ?>">Download</a><?php elseif ($r['cv_note'] !== ''): ?><span class="sub"><?= strpos($r['cv_note'], 'CV deleted') === 0 ? 'Deleted' : 'In email only' ?></span><?php else: ?><span class="sub">–</span><?php endif; ?></td>
         <td data-label="Email"><span class="status status-<?= tb_h($r['email_status']) ?>"><?= $r['email_status'] === 'sent' ? 'Delivered' : ($r['email_status'] === 'failed' ? 'Not delivered' : 'Pending') ?></span></td>
       </tr>
 <?php endforeach; ?>

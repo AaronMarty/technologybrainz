@@ -17,7 +17,7 @@ RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:|$) [NC]
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,NE]
 
 # Block private files and folders
-RewriteRule ^(config\.php|config\.example\.php|includes/|tools/|node_modules/|SEO-strategy/|package(-lock)?\.json|README\.md) - [F,L,NC]
+RewriteRule ^(config\.php|config\.example\.php|includes/|tools/|node_modules/|SEO-strategy/|package(-lock)?\.json|(README|AGENTS|CLAUDE)\.md) - [F,L,NC]
 RewriteRule (^|/)\. - [F,L]
 
 # Renamed pages (SEO strategy): old address -> new address

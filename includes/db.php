@@ -184,6 +184,32 @@ function tb_db_set_email_status(PDO $pdo, int $id, string $status, string $error
         ->execute([$status, substr($error, 0, 255), $id]);
 }
 
+/**
+ * Deletes what is older than the privacy policy allows: CVs after 6 months, submissions
+ * after 12 months (with their CV), and sign-in attempts after a day.
+ * Returns the number of [CVs, submissions] deleted. includes/clean-up.php runs it every day.
+ */
+function tb_db_clean_up(PDO $pdo, int $cvMonths, int $messageMonths): array
+{
+    if ($cvMonths < 1 || $messageMonths < 1) {
+        throw new InvalidArgumentException('keep_cvs_months and keep_messages_months must be 1 or more.');
+    }
+    $pdo->beginTransaction();
+    try {
+        $pdo->prepare('UPDATE tb_submissions s JOIN tb_cv_files c ON c.submission_id = s.id SET s.cv_note = ?
+            WHERE c.created_at < NOW() - INTERVAL ' . $cvMonths . ' MONTH')
+            ->execute(['CV deleted after ' . $cvMonths . ' months.']);
+        $cvs = $pdo->exec('DELETE FROM tb_cv_files WHERE created_at < NOW() - INTERVAL ' . $cvMonths . ' MONTH');
+        $messages = $pdo->exec('DELETE FROM tb_submissions WHERE created_at < NOW() - INTERVAL ' . $messageMonths . ' MONTH');
+        $pdo->exec('DELETE FROM tb_login_attempts WHERE attempted_at < NOW() - INTERVAL 1 DAY');
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
+    return [$cvs, $messages];
+}
+
 function tb_format_bytes(int $bytes): string
 {
     if ($bytes >= 1048576) {
