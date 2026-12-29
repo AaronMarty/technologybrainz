@@ -3,10 +3,11 @@
  * Technology Brainz: form settings
  * --------------------------------------------------------------------------
  * Used by form-handler.php for the home page, contact page and careers forms.
- * Update the values marked "UPDATE ON LIVE SERVER" after uploading the site.
+ * This is the example. Copy it to config.php and fill in the values marked
+ * "UPDATE ON LIVE SERVER" there.
  *
- * SECURITY: once you add a real SMTP password, do not commit this file to a
- * public GitHub repository. Edit it directly on the live server instead.
+ * SECURITY: config.php holds passwords. It exists only on the server, Git ignores it,
+ * and an update of the site never touches it. Keep this example free of passwords.
  */
 
 if (!defined('TB_FORMS')) {          // block direct access in the browser

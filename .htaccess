@@ -10,8 +10,14 @@ RewriteEngine On
 # Allow SSL certificate validation (AutoSSL / Let's Encrypt) before blocking dot-folders
 RewriteRule ^\.well-known/ - [L]
 
+# Always the secure address, except on a computer used for testing
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:|$) [NC]
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,NE]
+
 # Block private files and folders
-RewriteRule ^(config\.php|includes/|node_modules/|SEO-strategy/|package(-lock)?\.json|README\.md) - [F,L,NC]
+RewriteRule ^(config\.php|config\.example\.php|includes/|tools/|node_modules/|SEO-strategy/|package(-lock)?\.json|README\.md) - [F,L,NC]
 RewriteRule (^|/)\. - [F,L]
 
 # Renamed pages (SEO strategy): old address -> new address
