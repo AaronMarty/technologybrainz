@@ -70,6 +70,13 @@ The home page, contact page and careers forms post to `form-handler.php`, which:
 A submission counts as received if either step works, so nothing is lost when one of them fails.
 The success and error messages appear inside the form card.
 
+If the email fails, the team gets a short alert without the visitor's details. It is sent by the server itself and not
+through the SMTP account, so a wrong SMTP password can't stop it. `alert_to` in `config.php` sets who gets it.
+
+**How long messages are kept:** submissions for 12 months and CVs for 6. `includes/clean-up.php` deletes older ones from the
+database, run by a daily cron job (cPanel > Cron Jobs). `config.php` can change the periods, and then the privacy policy
+has to change too. Copies in the email inbox are not deleted, so someone has to clear those by hand.
+
 Files: `config.php` (all settings, on the server only), `config.example.php` (the same without passwords), `form-handler.php`, `includes/` (mailer, database, migrations,
 admin helpers) and `admin/` (the panel at yourdomain.com/admin/).
 

@@ -275,6 +275,14 @@ if ($submissionId) {
     }
 }
 
+if ($mailError !== '') {
+    try {
+        tb_send_failure_alert($config, $submissionId ? $adminLink : '');
+    } catch (Throwable $e) {
+        tb_log($config, 'alert: ' . $e->getMessage());
+    }
+}
+
 if ($mailError !== '' && !$submissionId) {
     $message = 'We couldn’t send your ' . ($type === 'careers' ? 'application' : 'message') . ' just now. Please try again in a few minutes, or email us directly at ' . $publicEmail . '.';
     if (!empty($config['debug'])) {

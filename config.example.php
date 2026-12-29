@@ -23,6 +23,9 @@ return [
     'mail_to'        => 'hr@technologybrainz.com',
     'mail_to_name'   => 'Technology Brainz',
 
+    // Who is told when a form email could not be sent. Empty: the addresses in 'mail_to'.
+    'alert_to'       => '',
+
     // Address shown to visitors in form error messages and the confirmation email.
     'public_email'   => 'hr@technologybrainz.com',
 
@@ -85,6 +88,13 @@ return [
 
     'cv_max_mb'      => 5,
     'cv_extensions'  => ['pdf', 'doc', 'docx'],
+
+    /* ---------------- How long messages are kept ---------------- */
+
+    // Older ones are deleted every day by includes/clean-up.php. The privacy policy names
+    // the same periods, so change both together.
+    'keep_messages_months' => 12,
+    'keep_cvs_months'      => 6,
 
     /* ---------------- Spam protection ---------------- */
 
