@@ -2,7 +2,7 @@
 /**
  * Deletes old submissions and CVs. A daily cron job on the server runs it:
  *   php includes/clean-up.php
- * The periods are in config.php ('keep_messages_months' and 'keep_cvs_months').
+ * The admin panel (Settings) turns it on or off and sets the periods.
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -19,11 +19,12 @@ try {
     if (!$pdo) {
         exit(0);   // the database is turned off, so nothing is kept
     }
-    [$cvs, $messages] = tb_db_clean_up($pdo, (int) ($config['keep_cvs_months'] ?? 6), (int) ($config['keep_messages_months'] ?? 12));
-    if ($cvs || $messages) {
-        echo date('Y-m-d H:i') . " deleted $cvs CVs and $messages submissions" . PHP_EOL;
-    }
+    $settings = tb_clean_up_settings($pdo);
+    [$cvs, $messages] = $settings['on'] ? tb_db_clean_up($pdo, $settings['cv_months'], $settings['message_months']) : [0, 0];
+    // The admin panel shows this, and warns when it gets old.
+    tb_settings_save($pdo, ['clean_up_last_run' => time() . ",$cvs,$messages"]);
 } catch (Throwable $e) {
+    error_log('clean-up: ' . $e->getMessage());
     fwrite(STDERR, 'Clean-up failed: ' . $e->getMessage() . PHP_EOL);
     exit(1);
 }

@@ -133,6 +133,7 @@ function tb_admin_header(string $title, bool $nav = true): void
         . '<header class="topbar"><div class="topbar-inner"><a class="brand" href="index.php"><img src="../images/logo-horizontal-dark.svg" alt="Technology Brainz" width="184" height="32"><span class="brand-sub">Admin</span></a>';
     if ($nav && tb_admin_signed_in()) {
         echo '<nav class="topnav"><a class="topnav-link' . ($current === 'index.php' ? ' is-current' : '') . '" href="index.php">Submissions</a>'
+            . '<a class="topnav-link' . ($current === 'settings.php' ? ' is-current' : '') . '" href="settings.php">Settings</a>'
             . '<a class="topnav-link" href="../" target="_blank" rel="noopener">View website</a>'
             . '<form method="post" action="logout.php">' . tb_csrf_field() . '<button class="topnav-link topnav-button" type="submit">Sign out</button></form></nav>';
     }
