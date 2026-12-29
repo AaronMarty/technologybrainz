@@ -1,0 +1,63 @@
+# Checks the site, then puts main on technologybrainz.com.
+# Needs one repository secret: DEPLOY_KEY, a key that can only upload to this site's folder.
+# "Updating the live site" in README.md explains it.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SITE_URL: https://technologybrainz.com
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check every PHP file
+        run: docker run --rm -v "$PWD:/site:ro" -w /site php:8.2-cli sh -c 'find . -name "*.php" -print0 | xargs -0 -n1 -P4 php -l | (! grep -v "^No syntax errors")'
+      # The same kind of server as the live one, so the rules in .htaccess are tested too.
+      - name: Open every page
+        run: |
+          if git ls-files --error-unmatch config.php 2>/dev/null; then echo "::error::config.php holds passwords and must not be in the repository"; exit 1; fi
+          cp config.example.php config.php
+          docker run -d --name site -p 127.0.0.1:4500:80 -v "$PWD:/var/www/html:ro" php:8.2-apache sh -c 'a2enmod -q rewrite && exec apache2-foreground'
+          bash tools/check-pages.sh http://127.0.0.1:4500
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare the key
+        env:
+          KEY: ${{ secrets.DEPLOY_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "::error::Add the repository secret DEPLOY_KEY"; exit 1; fi
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          (umask 077; printf '%s\n' "$KEY" > ~/.ssh/deploy)
+          echo '50.6.160.119 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIL73HwiNO0ZzhLhWHlkKWWMMaIivfSNr98P45q0OL/iC' > ~/.ssh/known_hosts
+      # Files that are left out here are never uploaded, replaced or deleted on the server.
+      # A file that was removed from the repository is removed from the site, but never more than 30 in one update.
+      - name: Upload the site
+        run: |
+          rsync -rlcz --delete-delay --delay-updates --max-delete=30 --itemize-changes \
+            --exclude=/config.php --exclude=/.well-known --exclude=/cgi-bin --exclude=error_log --exclude=.ftpquota \
+            --exclude=/.git --exclude=/.github --exclude=/.gitignore --exclude=/README.md --exclude=/config.example.php \
+            --exclude=/package.json --exclude=/package-lock.json --exclude=/node_modules --exclude=/tools \
+            -e "ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20" \
+            ./ ebgxeate@50.6.160.119:.
+      - name: Open every page of the site
+        run: bash tools/check-pages.sh "$SITE_URL" live
