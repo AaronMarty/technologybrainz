@@ -51,7 +51,8 @@ pull request. `.github/workflows/deploy.yml` then:
 It stops at the first failure. To undo an update, revert it on `main`.
 
 - **The key:** the repository secret `DEPLOY_KEY` can only upload to this site's folder.
-- **Never uploaded, replaced or deleted:** `config.php`, `.well-known`, the server's logs, and the files that only
+- **Never uploaded, replaced or deleted:** `config.php`, `.well-known`, the server's logs, its `AGENTS.md` and `CLAUDE.md`
+  (a note that sends AI agents to this repository), and the files that only
   developers need. The list is in the workflow.
 - **Don't change files on the server by hand.** The next update puts the version from `main` back, and deletes files that
   are not in the repository.
