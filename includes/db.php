@@ -184,15 +184,48 @@ function tb_db_set_email_status(PDO $pdo, int $id, string $status, string $error
         ->execute([$status, substr($error, 0, 255), $id]);
 }
 
+const TB_KEEP_MAX_MONTHS = 120;
+
+/** Saves settings: [name => value]. */
+function tb_settings_save(PDO $pdo, array $values): void
+{
+    $stmt = $pdo->prepare('INSERT INTO tb_settings (name, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)');
+    foreach ($values as $name => $value) {
+        $stmt->execute([$name, $value]);
+    }
+}
+
+/** What the daily clean-up does, as set in the admin panel. Without a saved setting: on, 12 months, and 6 for CVs. */
+function tb_clean_up_settings(PDO $pdo): array
+{
+    $saved = $pdo->query('SELECT name, value FROM tb_settings')->fetchAll(PDO::FETCH_KEY_PAIR);
+    $last = array_map('intval', explode(',', $saved['clean_up_last_run'] ?? ''));
+    return [
+        'on'             => ($saved['clean_up_on'] ?? '1') === '1',
+        'message_months' => (int) ($saved['clean_up_message_months'] ?? 12),
+        'cv_months'      => (int) ($saved['clean_up_cv_months'] ?? 6),
+        'last_run'       => count($last) === 3 ? ['at' => $last[0], 'cvs' => $last[1], 'messages' => $last[2]] : null,
+    ];
+}
+
+/** How many [CVs, submissions] the clean-up would delete now. */
+function tb_db_clean_up_due(PDO $pdo, int $cvMonths, int $messageMonths): array
+{
+    $count = function (string $table, int $months) use ($pdo): int {
+        return (int) $pdo->query("SELECT COUNT(*) FROM $table WHERE created_at < NOW() - INTERVAL $months MONTH")->fetchColumn();
+    };
+    return [$count('tb_cv_files', $cvMonths), $count('tb_submissions', $messageMonths)];
+}
+
 /**
- * Deletes what is older than the privacy policy allows: CVs after 6 months, submissions
- * after 12 months (with their CV), and sign-in attempts after a day.
+ * Deletes CVs and submissions older than the given months (a CV goes with its submission),
+ * and sign-in attempts after a day.
  * Returns the number of [CVs, submissions] deleted. includes/clean-up.php runs it every day.
  */
 function tb_db_clean_up(PDO $pdo, int $cvMonths, int $messageMonths): array
 {
     if ($cvMonths < 1 || $messageMonths < 1) {
-        throw new InvalidArgumentException('keep_cvs_months and keep_messages_months must be 1 or more.');
+        throw new InvalidArgumentException('The number of months to keep submissions and CVs must be 1 or more.');
     }
     $pdo->beginTransaction();
     try {
