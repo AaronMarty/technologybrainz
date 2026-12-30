@@ -2,7 +2,7 @@
 require __DIR__ . '/../includes/admin.php';
 
 if (tb_admin_signed_in()) {
-    header('Location: index.php', true, 303);
+    header('Location: ' . tb_admin_after_login(), true, 303);
     exit;
 }
 
@@ -25,7 +25,7 @@ if (!$locked && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $pdo->prepare('DELETE FROM tb_login_attempts WHERE ip_address = ?')->execute([$ip]);
         session_regenerate_id(true);
         $_SESSION = ['tb_admin_user' => $tbAdmin['username'], 'tb_admin_seen' => time()];
-        header('Location: index.php', true, 303);
+        header('Location: ' . tb_admin_after_login(), true, 303);
         exit;
     } else {
         $pdo->prepare('INSERT INTO tb_login_attempts (ip_address) VALUES (?)')->execute([$ip]);
@@ -46,6 +46,7 @@ tb_admin_header('Sign in', false);
     <p class="notice notice-error" role="alert"><?= tb_h($error) ?></p>
 <?php endif; ?>
     <?= tb_csrf_field() ?>
+    <input type="hidden" name="view" value="<?= (int) ($_POST['view'] ?? $_GET['view'] ?? 0) ?>">
     <label class="field-label">Username<input class="field" type="text" name="username" autocomplete="username" required autofocus></label>
     <label class="field-label">Password<input class="field" type="password" name="password" autocomplete="current-password" required></label>
     <button class="btn btn-primary btn-block" type="submit">Sign in</button>

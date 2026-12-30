@@ -25,7 +25,7 @@ session_set_cookie_params([
     'path'     => rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/admin/x')), '/') . '/',
     'secure'   => $tbHttps,
     'httponly' => true,
-    'samesite' => 'Strict',
+    'samesite' => 'Lax',   // lets the link in an email open a submission. Every change also needs the CSRF token
 ]);
 session_start();
 
@@ -79,11 +79,19 @@ function tb_admin_signed_in(): bool
     return true;
 }
 
+/** Address of the page to open after signing in: the submission a link asked for, or the list. */
+function tb_admin_after_login(): string
+{
+    $id = (int) ($_POST['view'] ?? $_GET['view'] ?? 0);
+    return $id > 0 ? 'view.php?id=' . $id : 'index.php';
+}
+
 /** Sends visitors who are not signed in to the sign-in page. */
 function tb_admin_require_login(): void
 {
     if (!tb_admin_signed_in()) {
-        header('Location: login.php', true, 303);
+        $id = basename($_SERVER['SCRIPT_NAME'] ?? '') === 'view.php' ? (int) ($_GET['id'] ?? 0) : 0;
+        header('Location: login.php' . ($id > 0 ? '?view=' . $id : ''), true, 303);
         exit;
     }
 }
